@@ -17,10 +17,10 @@ Model information in this README is generated from the working-group model list 
 | L05 | R2D2 | L04 + M05 → stored state + burn-in + distributed PER | [CartPoleNoVelocity](CartPoleNoVelocity/L05_R2D2.py)<br>[MountainCarNoVelocity](MountainCarNoVelocity/L05_R2D2.py) | Done | L-06, M-06 | V30 07_02 |
 | M05 | R2D3 | L05 + H16 → R2D2 + demonstration replay | [MountainCarNoVelocity](MountainCarNoVelocity/M05_R2D3.py) | Done | M-06 | V30 07_02 |
 | L06 | Decision Transformer | - → return-conditioned sequence modeling | [MountainCar](MountainCar/L06_Decision_Transformer.py)<br>[MountainCarContinuous](MountainCarContinuous/L06_Decision_Transformer.py) | Planned |  | V30 07_05 |
-| L07 | GTrXL | F08 → gated Transformer-XL memory with PPO | planned: MountainCar, CartPole | Planned |  | V30 07_05 |
+| L07 | GTrXL | F08 → gated Transformer-XL memory with PPO | [CartPoleNoVelocity](CartPoleNoVelocity/L07_GTrXL.py)<br>[MountainCarNoVelocity](MountainCarNoVelocity/L07_GTrXL.py) | Planned |  | V30 07_05 |
 | L08 | POMCP | M08 → particle-belief MCTS | planned: FrozenLake | Optional |  | V30 07_04 |
 
-7 of 9 models have code.
+8 of 9 models have code.
 
 ## Results (report seeds 10-14)
 
@@ -43,6 +43,17 @@ Model information in this README is generated from the working-group model list 
 Offline runs: `normalized` = 100 (return − random policy) / (rule policy − random policy) on the same dataset; `bc_normalized` is the behavior-cloning baseline trained on the same dataset and evaluated with the same seeds.
 
 Source: results/summary.csv; curves: results/curves/
+
+## Learning check (1 seed, about 25% of the full budget)
+
+A quick check that each model learns at all; not a benchmark result. Full tuning (seeds 0-2) and report runs (seeds 10-14) are planned for 2027.
+
+| Run | Seed | First 10% mean | Final mean | Verdict | Basis |
+|---|---|---|---|---|---|
+| GTrXL_CartPoleNoVelocity | 1 | 20.839 | 44.72 | learns | gain +23.88 |
+| GTrXL_MountainCarNoVelocity | 1 | -200.0 | -200.0 | needs tuning (2027) | gain +0.00 |
+
+1 of 2 runs learn. Source: results/learning_check.csv
 
 ## How to run (Windows 10, Anaconda Prompt)
 
@@ -304,6 +315,30 @@ for g = 1, G do   (gradient steps on the fixed dataset)   ◀
     every K steps: run the greedy policy in the environment (evaluation only, not stored)
 end for
 Run the final policy for the evaluation episodes with R̂_1 = R_target and R̂_{t+1} = R̂_t − r_t; the judgment uses their mean return
+```
+
+### L07 GTrXL
+
+Parent: F08 · Change: gated Transformer-XL memory with PPO
+
+```text
+Input  : gated Transformer-XL over the last M observations m_t = (o_{t−M+1}, …, o_t);  heads π(a | m_t; θ), V(m_t; θ)   ◀
+    (each layer: x ← g(x, Attn(LN(x))),  x ← g(x, MLP(LN(x))),  g = GRU-type gate instead of the residual sum)
+Parameters : α, γ, GAE λ, clip ε, epochs K, minibatch size |B|, rollout length L, β_H, memory length M   ◀
+Initialize the rollout storage and the episode memory (the last M observations)   ◀
+total_step ← 0
+while total_step < num_steps do
+    for t = 1, L do   (collect a rollout; reset the environment whenever an episode ends)
+        Sample a_t ~ π(· | m_t; θ)   (the memory window replaces the unobserved velocity)   ◀
+        Execute a_t, observe r_t, o_{t+1}, d_t;  store (m_t, a_t, r_t, d_t);  append o_{t+1} to the memory   ◀
+        if the episode ended then reset the environment and clear the memory   ◀
+    end for
+    δ_t ← r_t + γ (1 − d_t) V(s_{t+1}) − V(s_t),   Â_t ← Σ_l (γλ)^l δ_{t+l},   R̂_t ← Â_t + V(s_t);   π_old ← π_θ
+    for epoch = 1, K do, for each random minibatch B of the rollout
+        Update the actor on − mean[min(r_t Â_t, clip(r_t, 1 − ε, 1 + ε) Â_t)] − β_H mean[H],  r_t = π_θ(a_t | s_t) / π_old(a_t | s_t)
+        Update the critic on mean (R̂_t − V(s_t; φ))²
+    end for;  clear the rollout storage
+end while
 ```
 
 ## Sources
