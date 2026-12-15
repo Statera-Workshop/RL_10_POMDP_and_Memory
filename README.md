@@ -34,6 +34,8 @@ Model information in this README is generated from the working-group model list 
 | DRQN_Stored_State_MountainCarNoVelocity | 5 | 0/5 | - | -186.560 | - |
 | Decision_Transformer_MountainCar | 5 | 0/5 | - | -117.664 | normalized 99.68, bc_normalized 90.53, bc_return -124.9, rule_return -117 |
 | Decision_Transformer_MountainCarContinuous | 5 | 5/5 | 99 | 92.970 | normalized 100.7, bc_normalized 94.91, bc_return 85.68, rule_return 92.05 |
+| GTrXL_CartPoleNoVelocity | 5 | 0/5 | - | 47.250 | - |
+| GTrXL_MountainCarNoVelocity | 5 | 1/5 | 2723 | -179.440 | - |
 | POMDP_DQN_CartPoleNoVelocity | 5 | 0/5 | - | 41.812 | - |
 | POMDP_DQN_MountainCarNoVelocity | 5 | 0/5 | - | -200.000 | - |
 | R2D2_CartPoleNoVelocity | 5 | 0/5 | - | 406.580 | - |
