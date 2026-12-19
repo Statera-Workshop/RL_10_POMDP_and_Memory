@@ -1,3 +1,4 @@
 name,seed,episodes,initial,final,solved,normalized,bc_normalized,verdict,basis,wall_sec
 GTrXL_CartPoleNoVelocity,1,1618,20.839,44.72,False,,,learns,gain +23.88,340.3
 GTrXL_MountainCarNoVelocity,1,625,-200.0,-200.0,False,,,needs tuning (2027),gain +0.00,819.6
+POMCP_HiddenGoalGrid,1,33,9.38,9.536,False,98.58,,learns,normalized 98.58,2.7

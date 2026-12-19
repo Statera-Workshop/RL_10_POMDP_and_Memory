@@ -1,6 +1,6 @@
 # WG-RL-10 POMDP_and_Memory
 
-> Reinforcement-learning working group (Statera-Workshop) · Book: Vol30 Ch07 · Environments: CartPoleNoVelocity, MountainCar, MountainCarContinuous, MountainCarNoVelocity
+> Reinforcement-learning working group (Statera-Workshop) · Book: Vol30 Ch07 · Environments: CartPoleNoVelocity, HiddenGoalGrid, MountainCar, MountainCarContinuous, MountainCarNoVelocity
 
 POMDP baselines, recurrent value functions, R2D2/R2D3, sequence models.
 
@@ -18,9 +18,9 @@ Model information in this README is generated from the working-group model list 
 | M05 | R2D3 | L05 + H16 → R2D2 + demonstration replay | [MountainCarNoVelocity](MountainCarNoVelocity/M05_R2D3.py) | Done | M-06 | V30 07_02 |
 | L06 | Decision Transformer | - → return-conditioned sequence modeling | [MountainCar](MountainCar/L06_Decision_Transformer.py)<br>[MountainCarContinuous](MountainCarContinuous/L06_Decision_Transformer.py) | Planned |  | V30 07_05 |
 | L07 | GTrXL | F08 → gated Transformer-XL memory with PPO | [CartPoleNoVelocity](CartPoleNoVelocity/L07_GTrXL.py)<br>[MountainCarNoVelocity](MountainCarNoVelocity/L07_GTrXL.py) | Planned |  | V30 07_05 |
-| L08 | POMCP | M08 → particle-belief MCTS | planned: FrozenLake | Optional |  | V30 07_04 |
+| L08 | POMCP | M08 → particle-belief MCTS | [HiddenGoalGrid](HiddenGoalGrid/L08_POMCP.py) | Optional |  | V30 07_04 |
 
-8 of 9 models have code.
+9 of 9 models have code.
 
 ## Results (report seeds 10-14)
 
@@ -54,8 +54,9 @@ A quick check that each model learns at all; not a benchmark result. Full tuning
 |---|---|---|---|---|---|
 | GTrXL_CartPoleNoVelocity | 1 | 20.839 | 44.72 | learns | gain +23.88 |
 | GTrXL_MountainCarNoVelocity | 1 | -200.0 | -200.0 | needs tuning (2027) | gain +0.00 |
+| POMCP_HiddenGoalGrid | 1 | 9.38 | 9.536 | learns | normalized 98.58 |
 
-1 of 2 runs learn. Source: results/learning_check.csv
+2 of 3 runs learn. Source: results/learning_check.csv
 
 ## How to run (Windows 10, Anaconda Prompt)
 
@@ -341,6 +342,22 @@ while total_step < num_steps do
         Update the critic on mean (R̂_t − V(s_t; φ))²
     end for;  clear the rollout storage
 end while
+```
+
+### L08 POMCP
+
+Parent: M08 · Change: particle-belief MCTS
+
+```text
+Input  : generative model (s, a) → (s', o, r) of the hidden-goal grid; belief = particles of the hidden state   ◀
+    (5 × 5 grid, the goal is one of two corners, a noisy direction signal is observed each step)
+Parameters : simulations per step, UCB constant c, number of particles, search depth, γ (no learning: pure planning)
+for episode = 1, … do
+    Initial belief: particles from the prior, kept if consistent with the first observation (rejection)   ◀
+    for each simulation: draw a state from the belief, descend the history tree by UCB, expand, random rollout, back up   ◀
+    Take the action with the highest value; observe o
+    New root = the child for (a, o); refill its particles by rejection sampling with the observation likelihood   ◀
+end for
 ```
 
 ## Sources
