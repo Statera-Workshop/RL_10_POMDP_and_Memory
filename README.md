@@ -36,6 +36,7 @@ Model information in this README is generated from the working-group model list 
 | Decision_Transformer_MountainCarContinuous | 5 | 5/5 | 99 | 92.970 | normalized 100.7, bc_normalized 94.91, bc_return 85.68, rule_return 92.05 |
 | GTrXL_CartPoleNoVelocity | 5 | 0/5 | - | 47.250 | - |
 | GTrXL_MountainCarNoVelocity | 5 | 1/5 | 2723 | -179.440 | - |
+| POMCP_HiddenGoalGrid | 5 | 0/5 | - | 9.508 | normalized 98.38 |
 | POMDP_DQN_CartPoleNoVelocity | 5 | 0/5 | - | 41.812 | - |
 | POMDP_DQN_MountainCarNoVelocity | 5 | 0/5 | - | -200.000 | - |
 | R2D2_CartPoleNoVelocity | 5 | 0/5 | - | 406.580 | - |
