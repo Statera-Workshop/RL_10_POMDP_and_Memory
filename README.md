@@ -35,8 +35,12 @@ Model information in this README is generated from the working-group model list 
 | DRQN_Stack_MountainCarNoVelocity | 5 | 0/5 | - | -193.190 | - |
 | DRQN_Stored_State_CartPoleNoVelocity | 5 | 0/5 | - | 169.200 | - |
 | DRQN_Stored_State_MountainCarNoVelocity | 5 | 0/5 | - | -186.560 | - |
+| Decision_Diffuser_HalfCheetah | 5 | 0/5 | - | 438.325 | normalized 40.46, bc_normalized 92.96, bc_return 1342, rule_return 1468 |
+| Decision_Diffuser_MountainCarContinuous | 5 | 0/5 | - | 23.471 | normalized 45.29, bc_normalized 96.75, bc_return 87.98, rule_return 92.05 |
 | Decision_Transformer_MountainCar | 5 | 0/5 | - | -117.664 | normalized 99.68, bc_normalized 90.53, bc_return -124.9, rule_return -117 |
 | Decision_Transformer_MountainCarContinuous | 5 | 5/5 | 99 | 92.970 | normalized 100.7, bc_normalized 94.91, bc_return 85.68, rule_return 92.05 |
+| Diffuser_HalfCheetah | 5 | 0/5 | - | 302.485 | normalized 33.33, bc_normalized 98.24, bc_return 1440, rule_return 1468 |
+| Diffuser_MountainCarContinuous | 5 | 0/5 | - | 92.466 | normalized 100.3, bc_normalized 89.02, bc_return 78.29, rule_return 92.05 |
 | GTrXL_CartPoleNoVelocity | 5 | 0/5 | - | 47.250 | - |
 | GTrXL_MountainCarNoVelocity | 5 | 1/5 | 2723 | -179.440 | - |
 | POMCP_HiddenGoalGrid | 5 | 0/5 | - | 9.508 | normalized 98.38 |
@@ -45,6 +49,8 @@ Model information in this README is generated from the working-group model list 
 | R2D2_CartPoleNoVelocity | 5 | 0/5 | - | 406.580 | - |
 | R2D2_MountainCarNoVelocity | 5 | 1/5 | 2176 | -142.714 | - |
 | R2D3_MountainCarNoVelocity | 5 | 1/5 | 2253 | -118.920 | - |
+| Trajectory_Transformer_HalfCheetah | 5 | 0/5 | - | -189.343 | normalized 4.972, bc_normalized 99.13, bc_return 1454, rule_return 1468 |
+| Trajectory_Transformer_MountainCarContinuous | 5 | 0/5 | - | 92.320 | normalized 100.2, bc_normalized 100.2, bc_return 92.24, rule_return 92.05 |
 
 Offline runs: `normalized` = 100 (return − random policy) / (rule policy − random policy) on the same dataset; `bc_normalized` is the behavior-cloning baseline trained on the same dataset and evaluated with the same seeds.
 
