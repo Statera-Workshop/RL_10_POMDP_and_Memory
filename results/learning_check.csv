@@ -1,4 +1,10 @@
 name,seed,episodes,initial,final,solved,normalized,bc_normalized,verdict,basis,wall_sec
+Decision_Diffuser_HalfCheetah,1,10,-145.324,-139.45,False,7.51,110.42,needs tuning (2027),normalized 7.51,1583.5
+Decision_Diffuser_MountainCarContinuous,1,10,77.059,72.602,False,84.46,103.24,learns,normalized 84.46,505.4
+Diffuser_HalfCheetah,1,10,-132.149,-153.105,False,6.7,99.78,needs tuning (2027),normalized 6.7,1354.6
+Diffuser_MountainCarContinuous,1,10,91.256,88.695,False,97.32,103.36,learns,normalized 97.32,301.8
 GTrXL_CartPoleNoVelocity,1,1618,20.839,44.72,False,,,learns,gain +23.88,340.3
 GTrXL_MountainCarNoVelocity,1,625,-200.0,-200.0,False,,,needs tuning (2027),gain +0.00,819.6
 POMCP_HiddenGoalGrid,1,33,9.38,9.536,False,98.58,,learns,normalized 98.58,2.7
+Trajectory_Transformer_HalfCheetah,1,10,-229.079,-238.125,False,1.63,108.6,needs tuning (2027),normalized 1.63,2944.1
+Trajectory_Transformer_MountainCarContinuous,1,10,92.115,92.199,False,100.12,102.49,learns,normalized 100.12,202.2

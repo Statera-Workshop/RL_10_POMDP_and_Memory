@@ -1,6 +1,6 @@
 # WG-RL-10 POMDP_and_Memory
 
-> Reinforcement-learning working group (Statera-Workshop) · Book: Vol30 Ch07 · Environments: CartPoleNoVelocity, HiddenGoalGrid, MountainCar, MountainCarContinuous, MountainCarNoVelocity
+> Reinforcement-learning working group (Statera-Workshop) · Book: Vol30 Ch07 · Environments: CartPoleNoVelocity, HalfCheetah, HiddenGoalGrid, MountainCar, MountainCarContinuous, MountainCarNoVelocity
 
 POMDP baselines, recurrent value functions, R2D2/R2D3, sequence models.
 
@@ -19,8 +19,11 @@ Model information in this README is generated from the working-group model list 
 | L06 | Decision Transformer | - → return-conditioned sequence modeling | [MountainCar](MountainCar/L06_Decision_Transformer.py)<br>[MountainCarContinuous](MountainCarContinuous/L06_Decision_Transformer.py) | Planned |  | V30 07_05 |
 | L07 | GTrXL | F08 → gated Transformer-XL memory with PPO | [CartPoleNoVelocity](CartPoleNoVelocity/L07_GTrXL.py)<br>[MountainCarNoVelocity](MountainCarNoVelocity/L07_GTrXL.py) | Planned |  | V30 07_05 |
 | L08 | POMCP | M08 → particle-belief MCTS | [HiddenGoalGrid](HiddenGoalGrid/L08_POMCP.py) | Optional |  | V30 07_04 |
+| L09 | Trajectory Transformer | L06 → discretized trajectory tokens + beam-search planning | [HalfCheetah](HalfCheetah/L09_Trajectory_Transformer.py)<br>[MountainCarContinuous](MountainCarContinuous/L09_Trajectory_Transformer.py) | Planned |  | V30 07_05 |
+| L10 | Diffuser | L06 → trajectory diffusion with value guidance | [HalfCheetah](HalfCheetah/L10_Diffuser.py)<br>[MountainCarContinuous](MountainCarContinuous/L10_Diffuser.py) | Planned |  | V30 07_05 |
+| L11 | Decision Diffuser | L10 → return-conditioned state diffusion + inverse dynamics | [HalfCheetah](HalfCheetah/L11_Decision_Diffuser.py)<br>[MountainCarContinuous](MountainCarContinuous/L11_Decision_Diffuser.py) | Planned |  | V30 07_05 |
 
-9 of 9 models have code.
+12 of 12 models have code.
 
 ## Results (report seeds 10-14)
 
@@ -53,11 +56,17 @@ A quick check that each model learns at all; not a benchmark result. Full tuning
 
 | Run | Seed | First 10% mean | Final mean | Verdict | Basis |
 |---|---|---|---|---|---|
+| Decision_Diffuser_HalfCheetah | 1 | -145.324 | -139.45 | needs tuning (2027) | normalized 7.51 |
+| Decision_Diffuser_MountainCarContinuous | 1 | 77.059 | 72.602 | learns | normalized 84.46 |
+| Diffuser_HalfCheetah | 1 | -132.149 | -153.105 | needs tuning (2027) | normalized 6.7 |
+| Diffuser_MountainCarContinuous | 1 | 91.256 | 88.695 | learns | normalized 97.32 |
 | GTrXL_CartPoleNoVelocity | 1 | 20.839 | 44.72 | learns | gain +23.88 |
 | GTrXL_MountainCarNoVelocity | 1 | -200.0 | -200.0 | needs tuning (2027) | gain +0.00 |
 | POMCP_HiddenGoalGrid | 1 | 9.38 | 9.536 | learns | normalized 98.58 |
+| Trajectory_Transformer_HalfCheetah | 1 | -229.079 | -238.125 | needs tuning (2027) | normalized 1.63 |
+| Trajectory_Transformer_MountainCarContinuous | 1 | 92.115 | 92.199 | learns | normalized 100.12 |
 
-2 of 3 runs learn. Source: results/learning_check.csv
+5 of 9 runs learn. Source: results/learning_check.csv
 
 ## How to run (Windows 10, Anaconda Prompt)
 
@@ -76,6 +85,7 @@ Each run writes `runs/<Algorithm>_<Environment>/seed<k>/` (`summary.json`, a CSV
 - Only `terminated` ends the bootstrap target; time-limit truncation (`truncated`) bootstraps. The seed is given at the first reset only.
 - Judgment: 100-episode moving average of training returns >= the Gymnasium `reward_threshold` (FrozenLake uses `is_slippery=False`).
 - The files are generated from shared blocks by `tools/build_single.py` in WG-RL-13; edit the generator, not the files.
+- Trajectory Transformer, Diffuser and Decision Diffuser (L09–L11) use the same fixed datasets, evaluation and normalized score as the offline repository (random, rule and noisy-rule episodes). Simplifications: the Trajectory Transformer plans with a sampled beam (actions sampled, reward and value tokens by expectation) from the current state only; Diffuser and Decision Diffuser use a small temporal U-Net, 20 diffusion steps and a 32-step horizon, replanning every step.
 
 ## Pseudocode
 
@@ -359,6 +369,63 @@ for episode = 1, … do
     Take the action with the highest value; observe o
     New root = the child for (a, o); refill its particles by rejection sampling with the observation likelihood   ◀
 end for
+```
+
+### L09 Trajectory Transformer
+
+Parent: L06 · Change: discretized trajectory tokens + beam-search planning
+
+```text
+D ← fixed dataset collected once: episodes of a random policy, a rule policy and the rule policy with noise   ◀
+    (no environment interaction is used for learning after this line)
+Input  : per-dimension quantile tokenizer of (s, a, r, R) (R = discounted return-to-go), causal Transformer over the tokens
+             planning: sampled beam of W candidates over H steps (actions sampled, r and R by expectation, next states sampled),
+             score Σ γ^h r̂_h + γ^(H−1) R̂_H; execute the first action of the best candidate
+Parameters : α, |B|, sequence length, bins V, beam W, planning horizon H
+for g = 1, G do   (gradient steps on the fixed dataset)   ◀
+    Sample |B| trajectory segments from D (inside one episode)
+    Update on the next-token cross-entropy over all dimensions
+    every K steps: run the greedy policy in the environment (evaluation only, not stored)
+end for
+Run the final policy for the evaluation episodes; the judgment uses their mean return
+```
+
+### L10 Diffuser
+
+Parent: L06 · Change: trajectory diffusion with value guidance
+
+```text
+D ← fixed dataset collected once: episodes of a random policy, a rule policy and the rule policy with noise   ◀
+    (no environment interaction is used for learning after this line)
+Input  : DDPM over segments τ = (s_t, a_t)_{t<H} with a temporal U-Net ε_θ, value J_φ(τ_k, k) of noisy segments
+             planning: K candidates, s_0 fixed by inpainting at every denoising step, guidance τ ← τ + η ∇_τ J;
+             execute the first action of the candidate with the highest J
+Parameters : α, |B|, horizon H, diffusion steps, candidates K, guidance scale η
+for g = 1, G do   (gradient steps on the fixed dataset)   ◀
+    Sample |B| trajectory segments from D (inside one episode)
+    Update ε_θ on ‖ε_θ(τ_k, k) − ε‖² (s_0 excluded) and J_φ on the normalized discounted return-to-go
+    every K steps: run the greedy policy in the environment (evaluation only, not stored)
+end for
+Run the final policy for the evaluation episodes; the judgment uses their mean return
+```
+
+### L11 Decision Diffuser
+
+Parent: L10 · Change: return-conditioned state diffusion + inverse dynamics
+
+```text
+D ← fixed dataset collected once: episodes of a random policy, a rule policy and the rule policy with noise   ◀
+    (no environment interaction is used for learning after this line)
+Input  : DDPM over state segments (s_t)_{t<H} conditioned on the normalized return y (classifier-free guidance),
+             inverse dynamics a_t = f_ψ(s_t, s_{t+1}); planning: sample with y = target, s_0 fixed, ε = ε_u + w (ε_y − ε_u),
+             execute f_ψ(s_0, s_1)
+Parameters : α, |B|, horizon H, diffusion steps, condition dropout, guidance weight w, target y
+for g = 1, G do   (gradient steps on the fixed dataset)   ◀
+    Sample |B| trajectory segments from D (inside one episode)
+    Update ε_θ on ‖ε_θ(s_k, k, y) − ε‖² (y dropped with probability p) and f_ψ on ‖f_ψ(s_t, s_{t+1}) − a_t‖²
+    every K steps: run the greedy policy in the environment (evaluation only, not stored)
+end for
+Run the final policy for the evaluation episodes; the judgment uses their mean return
 ```
 
 ## Sources
